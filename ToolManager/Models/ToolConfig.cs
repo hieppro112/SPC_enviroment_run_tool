@@ -31,6 +31,9 @@ public class ToolConfig
     /// <summary>"utf-8" hoặc "oem" (code page mặc định của console Windows).</summary>
     public string OutputEncoding { get; set; } = "utf-8";
 
+    /// <summary>Tool ghi log bình thường ra stderr (vd Caddy): không coi mọi dòng stderr là lỗi.</summary>
+    public bool StderrIsLog { get; set; }
+
     /// <summary>Port tool sẽ mở (để cảnh báo trùng port khi Start, và loại khỏi danh sách port trống).</summary>
     public List<int> Ports { get; set; } = new();
 

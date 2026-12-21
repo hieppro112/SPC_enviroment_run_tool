@@ -44,6 +44,7 @@ public partial class MainWindow : Window
         _deployTimer.Tick += async (_, _) => await CheckDeployResultsAsync();
 
         PortsPage.Initialize(Runners, NavigateToTool);
+        ProxyPage.Initialize(Runners, SaveTools, NavigateToTool);
 
         Loaded += async (_, _) =>
         {
@@ -339,12 +340,15 @@ public partial class MainWindow : Window
 
     private void Tab_Checked(object sender, RoutedEventArgs e)
     {
-        if (PortsPage == null || ToolsPage == null) return; // đang InitializeComponent
+        if (PortsPage == null || ProxyPage == null || ToolsPage == null) return; // đang InitializeComponent
         bool ports = PortsTab.IsChecked == true;
-        ToolsPage.Visibility = ports ? Visibility.Collapsed : Visibility.Visible;
+        bool proxy = ProxyTab.IsChecked == true;
+        ToolsPage.Visibility = ports || proxy ? Visibility.Collapsed : Visibility.Visible;
         PortsPage.Visibility = ports ? Visibility.Visible : Visibility.Collapsed;
-        if (ports) PortsPage.Activate();
-        else PortsPage.Deactivate(); // tool vẫn chạy bình thường, chỉ dừng quét port
+        ProxyPage.Visibility = proxy ? Visibility.Visible : Visibility.Collapsed;
+        // Rời tab thì chỉ dừng quét port, tool vẫn chạy bình thường
+        if (ports) PortsPage.Activate(); else PortsPage.Deactivate();
+        if (proxy) ProxyPage.Activate(); else ProxyPage.Deactivate();
     }
 
     /// <summary>Từ tab Ports: chuyển sang tab Tools và chọn tool.</summary>
@@ -521,6 +525,7 @@ public partial class MainWindow : Window
         _tickTimer.Stop();
         _deployTimer.Stop();
         PortsPage.Deactivate();
+        ProxyPage.Deactivate();
         foreach (var r in Runners)
         {
             r.StopForShutdown();
