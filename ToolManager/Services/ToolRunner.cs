@@ -224,7 +224,7 @@ public sealed partial class ToolRunner : ObservableObject, IDisposable
         if (cfg.HideWindow)
         {
             p.OutputDataReceived += (_, e) => { if (e.Data != null) Append(e.Data); };
-            p.ErrorDataReceived += (_, e) => { if (e.Data != null) Append("[ERR] " + e.Data); };
+            p.ErrorDataReceived += (_, e) => { if (e.Data != null) Append(IsStderrError(cfg, e.Data) ? "[ERR] " + e.Data : e.Data); };
         }
         p.Exited += (_, _) => OnProcessExited(p);
 
@@ -515,6 +515,13 @@ public sealed partial class ToolRunner : ObservableObject, IDisposable
             || msg.Contains("Unhandled exception", StringComparison.OrdinalIgnoreCase)
             || ExceptionRegex().IsMatch(msg);
     }
+
+    /// <summary>StderrIsLog: chỉ dòng log JSON mức error trở lên mới là lỗi (Caddy).</summary>
+    private static bool IsStderrError(ToolConfig cfg, string line) =>
+        !cfg.StderrIsLog
+        || line.Contains("\"level\":\"error\"", StringComparison.Ordinal)
+        || line.Contains("\"level\":\"panic\"", StringComparison.Ordinal)
+        || line.Contains("\"level\":\"fatal\"", StringComparison.Ordinal);
 
     private void DetectError(string line)
     {

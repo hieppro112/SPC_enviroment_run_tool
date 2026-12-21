@@ -43,6 +43,23 @@ public static class ConfigStore
 
     public static void SavePortSettings(PortSettings settings) => WriteJson(PortSettingsPath, settings);
 
+    public static string ProxySettingsPath => Path.Combine(BaseDir, "domains.json");
+
+    public static ProxySettings LoadProxySettings()
+    {
+        if (!File.Exists(ProxySettingsPath)) return new();
+        try
+        {
+            return JsonSerializer.Deserialize<ProxySettings>(File.ReadAllText(ProxySettingsPath), JsonOptions) ?? new();
+        }
+        catch
+        {
+            return new(); // file hỏng thì dùng mặc định, không làm sập app
+        }
+    }
+
+    public static void SaveProxySettings(ProxySettings settings) => WriteJson(ProxySettingsPath, settings);
+
     public static string DeployImportPath => Path.Combine(BaseDir, "deploy-import.json");
 
     /// <summary>null = chưa có file (lần đầu dùng tính năng tự thêm tool từ repo).</summary>

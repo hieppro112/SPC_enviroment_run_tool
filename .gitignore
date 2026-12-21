@@ -31,3 +31,6 @@ packages/
 
  
  
+# Caddy: khoa chung chi va cau hinh tao khi chay
+caddy/
+domains.json

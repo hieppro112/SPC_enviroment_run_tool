@@ -46,6 +46,12 @@
                             <TextBlock Text="Ports"/>
                         </StackPanel>
                     </RadioButton>
+                    <RadioButton x:Name="ProxyTab" Style="{StaticResource NavTab}" Checked="Tab_Checked">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource IconText}" Text="&#xE774;" FontSize="13" Margin="0,0,8,0"/>
+                            <TextBlock Text="Tên miền"/>
+                        </StackPanel>
+                    </RadioButton>
                 </StackPanel>
 
                 <Button DockPanel.Dock="Right" Click="OpenLogRoot_Click" ToolTip="Mở thư mục chứa toàn bộ file log">
@@ -65,6 +71,9 @@
 
         <!-- ===================== Trang Ports ===================== -->
         <views:PortsView Grid.Row="1" x:Name="PortsPage" Margin="24,20,24,0" Visibility="Collapsed"/>
+
+        <!-- ===================== Trang Tên miền ===================== -->
+        <views:ProxyView Grid.Row="1" x:Name="ProxyPage" Margin="24,20,24,0" Visibility="Collapsed"/>
 
         <!-- ===================== Trang Tools ===================== -->
         <Grid Grid.Row="1" x:Name="ToolsPage" Margin="24,20,24,0">

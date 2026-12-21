@@ -56,6 +56,21 @@ Chạy bằng quyền thường: app chạy bằng admin/SYSTEM chỉ hiện tê
 - Cấu hình: nút **Cấu hình database**. Nên dùng **tài khoản Windows** (không lưu mật khẩu, tài khoản cần quyền `SELECT` trên bảng). Dùng tài khoản SQL thì mật khẩu không hiện lại trên form; chuỗi kết nối lưu trong `ports.json` đã **mã hóa Windows DPAPI** (chỉ tài khoản Windows đó trên máy đó giải mã được; copy `ports.json` sang máy khác phải cấu hình lại).
 - Câu truy vấn mặc định `SELECT Name, Url FROM dbo.ToolManagerWebRegistry WHERE IsActive = 1`, sửa được. Bảng có tên cột khác thì dùng `AS Name`, `AS Url`.
 
+## Tab Tên miền (bản thử)
+
+Mở web bằng `https://kho.localhost` thay cho `http://localhost:5050`, qua [Caddy](https://caddyserver.com) chạy như 1 tool. **Chỉ máy này truy cập được.**
+
+1. Tự tải `caddy.exe` (Windows amd64) từ trang chính thức, bấm **Chọn caddy.exe**.
+2. Nhập tên + port của web, bấm **Thêm**, rồi **Áp dụng**.
+3. Bấm biểu tượng quả địa cầu để mở. Trình duyệt cảnh báo chứng chỉ là đúng: bản thử không cài chứng chỉ vào Windows.
+
+- Cấu hình luôn có: chỉ nghe `127.0.0.1:443`, chỉ nhận tên `*.localhost`, tắt cổng điều khiển của Caddy, chứng chỉ tự tạo (không liên hệ Let's Encrypt), không mở port 80. Không có tùy chọn mở ra mạng.
+- **Áp dụng** nhờ `caddy validate` kiểm tra trước; lỗi thì bản đang chạy giữ nguyên. Đúng thì khởi động lại Caddy (gián đoạn vài giây).
+- Sau khi áp dụng và trong lúc mở tab này, Tool Manager kiểm tra địa chỉ Caddy đang nghe; không phải chỉ máy này thì dừng Caddy.
+- Bảng cảnh báo nếu web phía sau tự nghe trên mạng (`0.0.0.0`): tên miền không làm thay đổi điều đó.
+- File cạnh exe: `domains.json` (danh sách), `caddy\Caddyfile` (tự tạo, đừng sửa tay), `caddy\data\` (chứng chỉ và **khóa bí mật**, không chép đi nơi khác, không đưa vào git).
+- Code: `Services/ProxyService.cs`, `Models/ProxySettings.cs`, `Views/ProxyView.xaml`.
+
 ## Tạo deploy từ repo
 
 Nút **Tạo từ repo** ở tab Tools: chọn folder đã `git clone` / `git pull` về máy này, đặt tên tool, ghi chú (không bắt buộc) rồi **Gửi yêu cầu**. Yêu cầu được ghi vào bảng `dbo.ToolManagerDeployRequest`; **DeployWorker** chạy trên cùng máy nhận yêu cầu và gọi Claude Code tạo `deploy.cmd` / `rollback.cmd`.
